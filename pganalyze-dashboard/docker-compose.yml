@@ -8,14 +8,15 @@ services:
     ports:
       - "4000:4000"
     environment:
-      DB_HOST: ${DB_HOST}
-      DB_PORT: ${DB_PORT:-5432}
-      DB_NAME: ${DB_NAME:-postgres}
-      DB_USER: ${DB_USER:-postgres}
-      DB_PASS: ${DB_PASS}
-      DB_SSL: ${DB_SSL:-false}
       PORT: 4000
       FRONTEND_URL: http://localhost:5173
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      DATA_DIR: /data
+      SMTP_URL: ${SMTP_URL:-}
+      SMTP_FROM: ${SMTP_FROM:-pganalyze@localhost}
+    volumes:
+      - pganalyze_data:/data
     restart: unless-stopped
 
   frontend:
@@ -27,3 +28,6 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+
+volumes:
+  pganalyze_data:

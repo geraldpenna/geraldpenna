@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApi } from '../hooks/useApi';
+import { useConnection } from '../hooks/useConnection';
 import { api } from '../api/client';
 import { Layout } from '../components/Layout';
 import { LoadingState } from '../components/LoadingState';
@@ -43,12 +44,14 @@ function formatDate(d: string | null) {
 }
 
 export function Tables() {
+  const { activeConn } = useConnection();
+  const id = activeConn?.id;
   const [tab, setTab] = useState<Tab>('stats');
 
-  const stats = useApi<TableStat[]>(api.tables.stats);
-  const io = useApi<IoStat[]>(api.tables.io);
-  const bloat = useApi<TableStat[]>(api.tables.bloat);
-  const maintenance = useApi<TableStat[]>(api.tables.needsMaintenance);
+  const stats = useApi<TableStat[]>(() => id ? api.db.tables.stats(id) as Promise<TableStat[]> : Promise.resolve([]), [id]);
+  const io = useApi<IoStat[]>(() => id ? api.db.tables.io(id) as Promise<IoStat[]> : Promise.resolve([]), [id]);
+  const bloat = useApi<TableStat[]>(() => id ? api.db.tables.bloat(id) as Promise<TableStat[]> : Promise.resolve([]), [id]);
+  const maintenance = useApi<TableStat[]>(() => id ? api.db.tables.needsMaintenance(id) as Promise<TableStat[]> : Promise.resolve([]), [id]);
 
   const current = { stats, io, bloat, maintenance }[tab];
 

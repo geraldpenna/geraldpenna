@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApi } from '../hooks/useApi';
+import { useConnection } from '../hooks/useConnection';
 import { api } from '../api/client';
 import { Layout } from '../components/Layout';
 import { LoadingState } from '../components/LoadingState';
@@ -46,12 +47,14 @@ interface BloatRow {
 }
 
 export function Indexes() {
+  const { activeConn } = useConnection();
+  const id = activeConn?.id;
   const [tab, setTab] = useState<Tab>('usage');
 
-  const usage = useApi<IndexUsage[]>(api.indexes.usage);
-  const missing = useApi<MissingIndex[]>(api.indexes.missing);
-  const duplicates = useApi<DuplicateIndex[]>(api.indexes.duplicates);
-  const bloat = useApi<BloatRow[]>(api.indexes.bloat);
+  const usage = useApi<IndexUsage[]>(() => id ? api.db.indexes.usage(id) as Promise<IndexUsage[]> : Promise.resolve([]), [id]);
+  const missing = useApi<MissingIndex[]>(() => id ? api.db.indexes.missing(id) as Promise<MissingIndex[]> : Promise.resolve([]), [id]);
+  const duplicates = useApi<DuplicateIndex[]>(() => id ? api.db.indexes.duplicates(id) as Promise<DuplicateIndex[]> : Promise.resolve([]), [id]);
+  const bloat = useApi<BloatRow[]>(() => id ? api.db.indexes.bloat(id) as Promise<BloatRow[]> : Promise.resolve([]), [id]);
 
   const current = { usage, missing, duplicates, bloat }[tab];
 

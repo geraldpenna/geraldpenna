@@ -1,4 +1,5 @@
 import { useApi } from '../hooks/useApi';
+import { useConnection } from '../hooks/useConnection';
 import { api } from '../api/client';
 import { Layout } from '../components/Layout';
 import { MetricCard } from '../components/MetricCard';
@@ -61,9 +62,11 @@ function connStatus(pct: number): 'ok' | 'warn' | 'critical' {
 }
 
 export function Overview() {
-  const stats = useApi<OverviewStats>(api.overview.stats);
-  const serverInfo = useApi<ServerInfo>(api.overview.serverInfo);
-  const replication = useApi<{ replication: unknown[]; isReplica: { is_replica: boolean } }>(api.overview.replication);
+  const { activeConn } = useConnection();
+  const id = activeConn?.id;
+  const stats = useApi<OverviewStats>(() => id ? api.db.overview.stats(id) as Promise<OverviewStats> : Promise.resolve(null as unknown as OverviewStats), [id]);
+  const serverInfo = useApi<ServerInfo>(() => id ? api.db.overview.serverInfo(id) as Promise<ServerInfo> : Promise.resolve(null as unknown as ServerInfo), [id]);
+  const replication = useApi<{ replication: unknown[]; isReplica: { is_replica: boolean } }>(() => id ? api.db.overview.replication(id) as Promise<{ replication: unknown[]; isReplica: { is_replica: boolean } }> : Promise.resolve({ replication: [], isReplica: { is_replica: false } }), [id]);
 
   const d = stats.data;
   const cacheRatio = d ? parseFloat(d.cacheHit.cache_hit_ratio) : 0;
@@ -77,10 +80,21 @@ export function Overview() {
 
   const TUPLE_COLORS = ['#22c55e', '#3b82f6', '#f87171'];
 
+  if (!activeConn) {
+    return (
+      <Layout title="Overview">
+        <div className="card text-center py-16">
+          <p className="text-gray-400 text-sm">No database connected.</p>
+          <p className="text-gray-600 text-xs mt-1">Add a connection in Settings and select it from the sidebar.</p>
+        </div>
+      </Layout>
+    );
+  }
+
   return (
     <Layout
       title="Overview"
-      subtitle={d?.dbStats.datname ? `Database: ${d.dbStats.datname}` : undefined}
+      subtitle={activeConn.name + (d?.dbStats.datname ? ` — ${d.dbStats.datname}` : '')}
       actions={<RefreshButton onClick={stats.refresh} loading={stats.loading} />}
     >
       {stats.loading && !d ? (

@@ -1,4 +1,5 @@
 import { useApi } from '../hooks/useApi';
+import { useConnection } from '../hooks/useConnection';
 import { api } from '../api/client';
 import { Layout } from '../components/Layout';
 import { LoadingState } from '../components/LoadingState';
@@ -39,9 +40,11 @@ const STATE_COLORS: Record<string, string> = {
 };
 
 export function Connections() {
-  const summary = useApi<ConnectionSummary>(api.connections.summary);
-  const capacity = useApi<Capacity>(api.connections.capacity);
-  const idleInTxn = useApi<IdleInTransaction[]>(api.connections.idleInTransaction);
+  const { activeConn } = useConnection();
+  const id = activeConn?.id;
+  const summary = useApi<ConnectionSummary>(() => id ? api.db.connections.summary(id) as Promise<ConnectionSummary> : Promise.resolve({ byState: [], byUser: [], byApp: [], waitEvents: [] }), [id]);
+  const capacity = useApi<Capacity>(() => id ? api.db.connections.capacity(id) as Promise<Capacity> : Promise.resolve(null as unknown as Capacity), [id]);
+  const idleInTxn = useApi<IdleInTransaction[]>(() => id ? api.db.connections.idleInTransaction(id) as Promise<IdleInTransaction[]> : Promise.resolve([]), [id]);
 
   const pieData = (summary.data?.byState ?? []).map(s => ({
     name: s.state ?? 'unknown',

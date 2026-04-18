@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApi } from '../hooks/useApi';
+import { useConnection } from '../hooks/useConnection';
 import { api } from '../api/client';
 import { Layout } from '../components/Layout';
 import { LoadingState } from '../components/LoadingState';
@@ -62,13 +63,15 @@ function msColor(ms: number) {
 }
 
 export function Queries() {
+  const { activeConn } = useConnection();
+  const id = activeConn?.id;
   const [tab, setTab] = useState<Tab>('top');
   const [sort, setSort] = useState<SortKey>('total_exec_time');
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const topQueries = useApi<TopQuery[]>(() => api.queries.top(sort) as Promise<TopQuery[]>, [sort]);
-  const activeQueries = useApi<ActiveQuery[]>(api.queries.active);
-  const locks = useApi<LockRow[]>(api.queries.locks);
+  const topQueries = useApi<TopQuery[]>(() => id ? api.db.queries.top(id, sort) as Promise<TopQuery[]> : Promise.resolve([]), [id, sort]);
+  const activeQueries = useApi<ActiveQuery[]>(() => id ? api.db.queries.active(id) as Promise<ActiveQuery[]> : Promise.resolve([]), [id]);
+  const locks = useApi<LockRow[]>(() => id ? api.db.queries.locks(id) as Promise<LockRow[]> : Promise.resolve([]), [id]);
 
   const currentRefresh = tab === 'top' ? topQueries.refresh : tab === 'active' ? activeQueries.refresh : locks.refresh;
   const currentLoading = tab === 'top' ? topQueries.loading : tab === 'active' ? activeQueries.loading : locks.loading;

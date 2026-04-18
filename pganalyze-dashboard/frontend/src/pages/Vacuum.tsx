@@ -1,4 +1,5 @@
 import { useApi } from '../hooks/useApi';
+import { useConnection } from '../hooks/useConnection';
 import { api } from '../api/client';
 import { Layout } from '../components/Layout';
 import { LoadingState } from '../components/LoadingState';
@@ -39,9 +40,11 @@ interface Wraparound {
 }
 
 export function Vacuum() {
-  const active = useApi<ActiveVacuum[]>(api.vacuum.active);
-  const candidates = useApi<VacuumCandidate[]>(api.vacuum.candidates);
-  const wraparound = useApi<Wraparound[]>(api.vacuum.wraparound);
+  const { activeConn } = useConnection();
+  const id = activeConn?.id;
+  const active = useApi<ActiveVacuum[]>(() => id ? api.db.vacuum.active(id) as Promise<ActiveVacuum[]> : Promise.resolve([]), [id]);
+  const candidates = useApi<VacuumCandidate[]>(() => id ? api.db.vacuum.candidates(id) as Promise<VacuumCandidate[]> : Promise.resolve([]), [id]);
+  const wraparound = useApi<Wraparound[]>(() => id ? api.db.vacuum.wraparound(id) as Promise<Wraparound[]> : Promise.resolve([]), [id]);
 
   const chartData = (candidates.data ?? [])
     .filter(c => c.vacuum_pct_of_threshold !== null)

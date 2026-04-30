@@ -13,6 +13,7 @@ import { Explain } from './pages/Explain';
 import { Metrics } from './pages/Metrics';
 import { Alerts } from './pages/Alerts';
 import { Settings } from './pages/Settings';
+import { Comparison } from './pages/Comparison';
 
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useContext(AuthContext);
@@ -50,6 +51,7 @@ function AppProviders() {
                   <Route path="/metrics" element={<Metrics />} />
                   <Route path="/alerts" element={<Alerts />} />
                   <Route path="/settings" element={<Settings />} />
+                  <Route path="/compare" element={<Comparison />} />
                 </Routes>
               </AuthGate>
             } />

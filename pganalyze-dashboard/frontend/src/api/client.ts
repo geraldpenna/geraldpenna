@@ -101,6 +101,14 @@ export const api = {
     },
     explain: (connId: number, sql: string, analyze = false) =>
       post(`/db/${connId}/explain`, { sql, analyze }),
+    indexAdvisor: {
+      candidates: (connId: number) => get(`/db/${connId}/index-advisor/candidates`),
+      queryCorrelation: (connId: number) => get(`/db/${connId}/index-advisor/query-correlation`),
+      hypopgTest: (connId: number, indexDef: string, testQuery: string) =>
+        post(`/db/${connId}/index-advisor/hypopg/test`, { indexDef, testQuery }),
+      tableDetail: (connId: number, schema: string, table: string) =>
+        get(`/db/${connId}/index-advisor/table/${schema}/${table}`),
+    },
   },
 };
 

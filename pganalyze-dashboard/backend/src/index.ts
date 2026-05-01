@@ -16,6 +16,7 @@ import indexesRouter from './routes/indexes';
 import tablesRouter from './routes/tables';
 import vacuumRouter from './routes/vacuum';
 import connectionsRouter from './routes/connections';
+import indexAdvisorRouter from './routes/indexAdvisor';
 import { startCollector } from './collector';
 
 dotenv.config();
@@ -47,6 +48,7 @@ app.use('/api/db/:connId/tables', tablesRouter);
 app.use('/api/db/:connId/vacuum', vacuumRouter);
 app.use('/api/db/:connId/connections', connectionsRouter);
 app.use('/api/db/:connId/explain', explainRouter);
+app.use('/api/db/:connId/index-advisor', indexAdvisorRouter);
 
 app.use(errorHandler);
 

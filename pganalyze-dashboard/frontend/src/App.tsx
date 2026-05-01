@@ -14,6 +14,7 @@ import { Metrics } from './pages/Metrics';
 import { Alerts } from './pages/Alerts';
 import { Settings } from './pages/Settings';
 import { Comparison } from './pages/Comparison';
+import { IndexAdvisor } from './pages/IndexAdvisor';
 
 function AuthGate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useContext(AuthContext);
@@ -52,6 +53,7 @@ function AppProviders() {
                   <Route path="/alerts" element={<Alerts />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/compare" element={<Comparison />} />
+                  <Route path="/index-advisor" element={<IndexAdvisor />} />
                 </Routes>
               </AuthGate>
             } />
